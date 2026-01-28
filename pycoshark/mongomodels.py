@@ -1224,8 +1224,8 @@ class FileCoverage(Document):
     ShardKey: file_id
 
     :property file_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.File` id to which this file coverage belongs
-    :property lines_found: (:class:`~mongoengine.fields.IntField`) number of lines found in the file
-    :property lines_hit: (:class:`~mongoengine.fields.IntField`) number of lines hit in the file
+    :property lines_found: (:class:`~mongoengine.fields.IntField`) number of executable lines found in the file
+    :property lines_hit: (:class:`~mongoengine.fields.IntField`) number of executable lines hit in the file
     :property line_coverage: ((:class:`~mongoengine.fields.EmbeddedDocumentListField` of (:class:`~pycoshark.mongomodels.LineCoverage`)) list of line coverages for this file
     :property functions_found: (:class:`~mongoengine.fields.IntField`) number of functions found in the file
     :property functions_hit: (:class:`~mongoengine.fields.IntField`) number of functions hit in the file
