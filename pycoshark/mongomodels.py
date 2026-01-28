@@ -1130,6 +1130,128 @@ class Branch(Document):
     is_origin_head = BooleanField(required=True, default=False)
 
 
+class CoverageSystem(Document):
+    """
+    CoverageSystem class.
+
+    :property coverage_system_type: (:class:`~mongoengine.fields.StringField`) type of the coverage system (e.g., "Coverage Reloaded")
+    :property project_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Project` id to which this coverage system belongs
+    :property vcs_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.VCSSystem` id to which this coverage system belongs
+    :property start_date: (:class:`~mongoengine.fields.DateTimeField`)  date when the coverage system started collecting data
+    :property end_date: (:class:`~mongoengine.fields.DateTimeField`)  date when the coverage system stopped collecting data
+    """
+
+    coverage_system_type = StringField(required=True)
+    project_id = ObjectIdField(required=True)
+    vcs_system_id = ObjectIdField(required=True)
+    start_date = DateTimeField()
+    end_date = DateTimeField()
+
+
+class Coverage(Document):
+    """
+    Coverage class.
+    Inherits from :class:`mongoengine.Document`
+
+    Index: commit_id
+
+    ShardKey: commit_id
+
+    :property coverage_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.CoverageSystem` id to which this coverage belongs
+    :property commit_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Commit` id to which this coverage belongs
+    :property files_coverages: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.ObjectIdField`)) list of :class:`~pycoshark.mongomodels.FileCoverage` ids for this coverage
+    """
+
+    meta = {"indexes": ["coverage_system_id", "commit_id"]}
+
+    # PK: commit_id
+    # Shard Key: commit_id
+
+    coverage_system_id = ObjectIdField(required=True)
+    commit_id = ObjectIdField(required=True)
+    files_coverages = ListField(ObjectIdField())
+
+
+class LineCoverage(EmbeddedDocument):
+    """
+    LineCoverage class (EmbeddedDocument).
+
+    :property line_number: (:class:`~mongoengine.fields.IntField`) line number in the file
+    :property hits: (:class:`~mongoengine.fields.IntField`) number of hits for this line
+    """
+
+    line_number = IntField(required=True)
+    hits = IntField(required=True)
+
+
+class FunctionCoverage(EmbeddedDocument):
+    """
+    FunctionCoverage class (EmbeddedDocument).
+
+    :property line_number: (:class:`~mongoengine.fields.IntField`) line number where the function starts
+    :property function_name: (:class:`~mongoengine.fields.StringField`) name of the function (if available)
+    :property hits: (:class:`~mongoengine.fields.IntField`) number of hits for this function
+    """
+
+    line_number = IntField(required=True)
+    function_name = StringField()
+    hits = IntField(required=True)
+
+
+class BranchCoverage(EmbeddedDocument):
+    """
+    BranchCoverage class (EmbeddedDocument).
+
+    :property line_number: (:class:`~mongoengine.fields.IntField`) line number in the file where the branch starts
+    :property block_number: (:class:`~mongoengine.fields.IntField`) block number in the line
+    :property branch_number: (:class:`~mongoengine.fields.IntField`) branch number in the block
+    :property hits: (:class:`~mongoengine.fields.IntField`) number of hits for this branch
+    """
+
+    line_number = IntField(required=True)
+    block_number = IntField(required=True)
+    branch_number = IntField(required=True)
+    hits = IntField(required=True)
+
+
+class FileCoverage(Document):
+    """
+    FileCoverage class.
+    Inherits from :class:`mongoengine.Document`
+
+    Index: file_id
+
+    ShardKey: file_id
+
+    :property file_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.File` id to which this file coverage belongs
+    :property lines_found: (:class:`~mongoengine.fields.IntField`) number of lines found in the file
+    :property lines_hit: (:class:`~mongoengine.fields.IntField`) number of lines hit in the file
+    :property line_coverage: ((:class:`~mongoengine.fields.EmbeddedDocumentListField` of (:class:`~pycoshark.mongomodels.LineCoverage`)) list of line coverages for this file
+    :property functions_found: (:class:`~mongoengine.fields.IntField`) number of functions found in the file
+    :property functions_hit: (:class:`~mongoengine.fields.IntField`) number of functions hit in the file
+    :property function_coverage: ((:class:`~mongoengine.fields.EmbeddedDocumentListField` of (:class:`~pycoshark.mongomodels.FunctionCoverage`)) list of function coverages for this file
+    :property branches_found: (:class:`~mongoengine.fields.IntField`) number of branches found in the file
+    :property branches_hit: (:class:`~mongoengine.fields.IntField`) number of branches hit in the file
+    :property branch_coverage: ((:class:`~mongoengine.fields.EmbeddedDocumentListField` of (:class:`~pycoshark.mongomodels.BranchCoverage`)) list of branch coverages for this file
+    """
+
+    meta = {"indexes": ["file_id"]}
+
+    # PK: file_id
+    # Shard Key: file_id
+
+    file_id = ObjectIdField(required=True)
+    lines_found = IntField()
+    lines_hit = IntField()
+    line_coverage = EmbeddedDocumentListField(LineCoverage)
+    functions_found = IntField()
+    functions_hit = IntField()
+    function_coverage = EmbeddedDocumentListField(FunctionCoverage)
+    branches_found = IntField()
+    branches_hit = IntField()
+    branch_coverage = EmbeddedDocumentListField(BranchCoverage)
+
+
 class Mutation(Document):
     meta = {
         'shard_key': ('location', 'm_type', 'l_num'),
