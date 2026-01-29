@@ -1159,7 +1159,7 @@ class Coverage(Document):
 
     :property coverage_system_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.CoverageSystem` id to which this coverage belongs
     :property commit_id: (:class:`~mongoengine.fields.ObjectIdField`) :class:`~pycoshark.mongomodels.Commit` id to which this coverage belongs
-    :property files_coverages: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.ObjectIdField`)) list of :class:`~pycoshark.mongomodels.FileCoverage` ids for this coverage
+    :property file_coverage_ids: ((:class:`~mongoengine.fields.ListField` of (:class:`~mongoengine.fields.ObjectIdField`)) list of :class:`~pycoshark.mongomodels.FileCoverage` ids for this coverage
     """
 
     meta = {"indexes": ["coverage_system_id", "commit_id"]}
@@ -1169,7 +1169,7 @@ class Coverage(Document):
 
     coverage_system_id = ObjectIdField(required=True)
     commit_id = ObjectIdField(required=True)
-    files_coverages = ListField(ObjectIdField())
+    file_coverage_ids = ListField(ObjectIdField())
 
 
 class LineCoverage(EmbeddedDocument):
